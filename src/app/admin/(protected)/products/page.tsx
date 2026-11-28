@@ -1,16 +1,18 @@
 import { products } from "@/features/catalog/data";
 import { PipeArt } from "@/components/pipe-art";
 import { number, toman } from "@/lib/format";
+import { requireAdmin } from "@/server/admin-session";
 
-export default function AdminProductsPage() {
+export default async function AdminProductsPage() {
+  await requireAdmin();
   return (
     <>
       <div className="page-heading">
         <span className="section-kicker">کاتالوگ نمونه</span>
         <h1>محصولات و موجودی</h1>
         <p>
-          ویرایش قیمت، موجودی، دسته‌بندی و ورود Excel در فاز دوم و پس از احراز
-          هویت مدیر فعال می‌شود.
+          ورود مدیر فعال است. ویرایش قیمت، موجودی، دسته‌بندی و ورود Excel در
+          مرحلهٔ بعد فعال می‌شود.
         </p>
       </div>
       <section className="admin-panel">

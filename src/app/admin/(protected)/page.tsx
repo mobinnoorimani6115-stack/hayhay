@@ -11,8 +11,10 @@ import {
 import { OrderTable } from "@/features/admin/order-table";
 import { products } from "@/features/catalog/data";
 import { number } from "@/lib/format";
+import { requireAdmin } from "@/server/admin-session";
 
-export default function AdminPage() {
+export default async function AdminPage() {
+  await requireAdmin();
   return (
     <>
       <div className="admin-page-heading">
@@ -84,11 +86,10 @@ export default function AdminPage() {
               <Check size={19} /> ساختار پروژه و رابط فارسی <span>آماده</span>
             </p>
             <p>
-              <Check size={19} /> طراحی مدل‌های دیتابیس <span>آماده اتصال</span>
+              <Check size={19} /> طراحی مدل‌های دیتابیس <span>فعال</span>
             </p>
             <p>
-              <span className="pending-dot" /> احراز هویت و مجوزهای سرور{" "}
-              <span>فاز دوم</span>
+              <Check size={19} /> ورود امن مدیریت <span>فعال</span>
             </p>
             <p>
               <span className="pending-dot" /> ثبت سفارش و بررسی پرداخت{" "}

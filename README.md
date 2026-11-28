@@ -1,153 +1,143 @@
-# نی پولیکا — فاز اول
+# نی پولیکا
 
-زیرساخت فروشگاه فارسی لوله و اتصالات، با Next.js App Router، TypeScript، Tailwind CSS و Prisma/PostgreSQL.
+فروشگاه فارسی لوله و اتصالات با Next.js App Router، TypeScript، Tailwind CSS و Prisma/MySQL؛ شامل رابط راست‌به‌چپ، کاتالوگ نمونه، سبد مرورگر و پنل مدیریت نمایشی.
 
-**این نسخه محلی و نمایشی است.** سفارش، پرداخت، پیامک، ثبت‌نام، نشست کاربری و عملیات واقعی مدیریت فعال نیستند. تمام قیمت‌ها، موجودی‌ها و سفارش‌های پنل ساختگی‌اند. اطلاعات مشتری واقعی در پروژه وجود ندارد. فایل اولیهٔ `1` بدون تغییر حفظ شده است.
+**وضعیت فعلی:** MySQL محلی راه‌اندازی شده و ساختار دیتابیس آماده است. صفحات فروشگاه هنوز از فایل‌های نمونه می‌خوانند. ورود مدیر با نشست واقعی MySQL فعال است. ثبت‌نام و ورود مشتری، ثبت سفارش، پرداخت، پیامک و عملیات نوشتن محصولات/سفارش‌های مدیر پیاده‌سازی نشده‌اند.
 
-## اجرای سریع در Windows / VS Code
+**بک‌اند اجرایی:** ماژول کاتالوگ با لایه‌های domain/application/infrastructure و API واقعی MySQL در `/api/products` و `/api/products/[slug]` پیاده شده است. ورودی‌ها، DTO، صفحه‌بندی، خطاها و مرزهای وابستگی تست دارند. راهنمای [API واقعی](docs/api.md) نحوهٔ استفاده و محدودیت‌ها را توضیح می‌دهد؛ فهرست دیتابیس خالی، در API هم خالی است.
 
-Node.js نسخهٔ 22.12 یا بالاتر نیاز است. در محیط توسعهٔ اولیه، Node.js 26.13.0 و npm 11.20.0 موجود بودند. PostgreSQL، Docker و Git در PATH یافت نشدند؛ وجود نسخه‌ای خارج از PATH بررسی کامل نشده است.
+ورود پنل: [localhost:3000/admin/login](http://localhost:3000/admin/login). حساب اولیه تنظیم شده است؛ روش دسترسی به رمز خصوصی و تغییر آن در [راهنمای ورود مدیریت](docs/admin-auth.md) آمده است.
 
-پوشهٔ `E:\codex` را در VS Code باز کنید و در ترمینال PowerShell اجرا کنید:
+## شروع سریع روی همین سیستم
+
+در ترمینال PowerShell یا VS Code:
 
 ```powershell
+Set-Location E:\codex
+npm.cmd run dev
+```
+
+سایت را در [localhost:3000](http://localhost:3000) باز کنید. ترمینال را باز نگه دارید؛ توقف سایت با `Ctrl+C` است. اگر پورت 3000 اشغال باشد، آدرس واقعی را از خروجی Next.js بخوانید.
+
+برای کار با دیتابیس، پس از روشن‌کردن مجدد سیستم ابتدا اجرا کنید:
+
+```powershell
+npm.cmd run db:start
+npm.cmd run db:status
+```
+
+MySQL در پس‌زمینه اجرا می‌شود و بستن ترمینال آن را متوقف نمی‌کند. در سیستم فعلی، وظیفهٔ زمان‌بندی‌شدهٔ `NayPolika MySQL` آن را هنگام ورود همین کاربر به Windows خودکار اجرا می‌کند. طبق درخواست مالک، دیتابیس پس از تست‌ها روشن می‌ماند. `npm.cmd run db:stop` فقط برای توقف عمدی است و داده‌ها را حفظ می‌کند. فروشگاه نمونه بدون دیتابیس اجرا می‌شود؛ ورود و پنل مدیریت به MySQL فعال نیاز دارند.
+
+## دریافت پروژه روی سیستم جدید
+
+Node.js نسخهٔ `22.12.0` یا بالاتر و Git لازم است. دستورهای زیر برای پوشه‌ای هستند که هنوز ایجاد نشده باشد:
+
+```powershell
+git clone https://github.com/mobinnoorimani6115-stack/hayhay.git E:\nay-polika
+Set-Location E:\nay-polika
 npm.cmd ci
 npm.cmd run db:generate
 npm.cmd run dev
 ```
 
-سپس [localhost:3000](http://localhost:3000) را باز کنید. استفاده از `npm.cmd` از مشکل Execution Policy برای فایل `npm.ps1` جلوگیری می‌کند. در ترمینال‌های دیگر می‌توانید `npm` را به کار ببرید.
+نصب اولیهٔ بسته‌ها اینترنت می‌خواهد. فونت Vazirmatn از بستهٔ محلی بارگذاری می‌شود. در PowerShell، `npm.cmd` از خطای مربوط به اجرای `npm.ps1` جلوگیری می‌کند. کلاینت Prisma در گیت نیست و با `db:generate` ساخته می‌شود.
 
-**برای اجرای رابط نمونه نیازی به `.env`، اینترنت، فونت خارجی یا دیتابیس نیست.** نصب اولیهٔ بسته‌ها به اینترنت نیاز دارد؛ فونت Vazirmatn از بستهٔ محلی بارگذاری می‌شود. `package-lock.json` نسخه‌های نصب‌شده را ثبت می‌کند. Prisma Client تولیدی در Git نگهداری نمی‌شود و باید پیش از typecheck تولید شود؛ دستور build این کار را خودکار انجام می‌دهد.
+برای نصب دیتابیس روی Windows جدید، [راهنمای MySQL](docs/database.md) را دنبال کنید. فایل `.env` و دیتابیس این سیستم با clone یا push منتقل نمی‌شوند.
 
-برای اجرای خروجی production به صورت محلی:
+## وضعیت قابلیت‌ها
 
-```powershell
-npm.cmd run build
-npm.cmd run start
-```
+| بخش                                      | وضعیت                                           |
+| ---------------------------------------- | ----------------------------------------------- |
+| صفحه اصلی، دسته‌بندی و جزئیات محصول      | فعال با داده‌های نمونه و تصویرهای SVG           |
+| جستجو، فیلتر و مرتب‌سازی                 | فعال در کاتالوگ نمونه                           |
+| انتخاب تعداد و سبد خرید                  | فعال در localStorage همان مرورگر                |
+| فرم ورود                                 | فقط اعتبارسنجی؛ اطلاعات ارسال یا ذخیره نمی‌شوند |
+| پنل مدیریت                               | نیازمند ورود مدیر؛ داده‌ها نمونه و خواندنی‌اند  |
+| MySQL و اتصال Prisma                     | فعال محلی؛ سه migration اجرا شده‌اند            |
+| اتصال صفحات به داده‌های واقعی MySQL      | هنوز پیاده‌سازی نشده                            |
+| حساب کاربری، سفارش، پرداخت، رسید و پیامک | هنوز پیاده‌سازی نشده                            |
+| آدرس عمومی سایت و دامنه                  | انتشار عمومی از این پروژه انجام نشده            |
 
-## صفحات قابل مشاهده
+ورود مدیر از فرم مشتری `/login` جداست. کاربر دیتابیس `naypolika` حساب ورود به سایت نیست.
 
-| مسیر                           | کاربرد                                                        |
-| ------------------------------ | ------------------------------------------------------------- |
-| `/`                            | صفحه اصلی، دسته‌بندی‌ها، محصولات منتخب، محصولات جدید و راهنما |
-| `/products`                    | کاتالوگ؛ جستجو، فیلتر دسته/قطر/موجودی و مرتب‌سازی             |
-| `/products?category=pipe`      | لوله‌های پولیکا                                               |
-| `/products?category=fitting`   | اتصالات                                                       |
-| `/products/[slug]`             | مدل‌های قطر/ضخامت، انتخاب تعداد و محصولات مرتبط               |
-| `/cart`                        | سبد نمونه در localStorage همان مرورگر؛ ویرایش تعداد و حذف     |
-| `/login`                       | فرم اعتبارسنجی نمایشی؛ بدون ارسال یا ذخیرهٔ اطلاعات            |
-| `/guide`                       | راهنمای انتخاب محصول                                          |
-| `/about`، `/contact`، `/terms` | معرفی، وضعیت اطلاعات تماس و فرایند سفارش                      |
-| `/admin`                       | داشبورد صرفاً نمایشی با دادهٔ ساختگی                            |
-| `/admin/products`              | جدول مدل‌ها، قیمت و موجودی نمونه                              |
-| `/admin/orders`                | وضعیت‌های نمونهٔ سفارش                                         |
+## آدرس‌ها
 
-شناسه‌های جزئیات محصول: `pvc-sewage-pipe`، `pvc-elbow-90`، `pvc-tee-45`، `pvc-coupler`، `pvc-heavy-pipe` و `pvc-adhesive`.
+مخزن کد: [GitHub / hayhay](https://github.com/mobinnoorimani6115-stack/hayhay). آدرس مخزن، آدرس یک سایت منتشرشده نیست.
 
-صفحهٔ مدیریت عمومی است چون فقط دادهٔ ساختگی می‌خواند و هیچ عملیات یا API حساسی ندارد. **این صفحه به معنای پیاده‌سازی امنیت مدیر نیست.** پیش از اتصال دادهٔ واقعی، احراز هویت و کنترل مجوز در سرور باید پیاده‌سازی شوند.
+| مسیر محلی                          | کاربرد                            |
+| ---------------------------------- | --------------------------------- |
+| `/`                                | صفحه اصلی، دسته‌بندی‌ها و محصولات |
+| `/products`                        | کاتالوگ و فیلترها                 |
+| `/products?category=pipe`          | لوله‌های پولیکا                   |
+| `/products?category=fitting`       | اتصالات                           |
+| `/products?category=accessory`     | لوازم جانبی                       |
+| `/products/[slug]`                 | جزئیات و مدل‌های یک محصول         |
+| `/cart`                            | سبد نمونه                         |
+| `/login`                           | فرم اعتبارسنجی ورود               |
+| `/guide`                           | راهنمای انتخاب محصول              |
+| `/about`، `/contact`، `/terms`     | معرفی و راهنما                    |
+| `/admin/login`                     | ورود واقعی مدیر با موبایل و رمز   |
+| `/admin`                           | داشبورد نمایشی                    |
+| `/admin/products`، `/admin/orders` | جداول نمونهٔ مدیریت                |
+
+شناسه‌های محصولات: `pvc-sewage-pipe`، `pvc-elbow-90`، `pvc-tee-45`، `pvc-coupler`، `pvc-heavy-pipe` و `pvc-adhesive`.
+
+## دستورهای پرکاربرد
+
+| کار                         | دستور                    |
+| --------------------------- | ------------------------ |
+| اجرای سایت برای توسعه       | `npm.cmd run dev`        |
+| ساخت خروجی production       | `npm.cmd run build`      |
+| اجرای خروجی ساخته‌شده       | `npm.cmd run start`      |
+| راه‌اندازی اولیهٔ MySQL محلی | `npm.cmd run db:setup`   |
+| شروع MySQL                  | `npm.cmd run db:start`   |
+| وضعیت MySQL                 | `npm.cmd run db:status`  |
+| توقف MySQL                  | `npm.cmd run db:stop`    |
+| اعمال migrationهای موجود    | `npm.cmd run db:migrate` |
+| مشاهده و ویرایش دیتابیس     | `npm.cmd run db:studio`  |
+| بررسی TypeScript            | `npm.cmd run typecheck`  |
+| آزمون‌های مستقل از دیتابیس  | `npm.cmd test`           |
+| آزمون واقعی دیتابیس         | `npm.cmd run test:db`    |
+
+`start` به build موفق قبلی نیاز دارد. ویرایش در Studio، داده‌های واقعی دیتابیس تنظیم‌شده در `.env` را تغییر می‌دهد. فهرست کامل دستورها در [راهنمای توسعه](docs/development.md) آمده است.
 
 ## ساختار پروژه
 
 ```text
 src/
-  app/
-    (store)/           پوسته فروشگاه و صفحات مشتری
-    admin/             پوسته و صفحات مدیریت نمایشی
-    layout.tsx         زبان، RTL، فونت محلی و CartProvider
-    globals.css        Tailwind و طراحی واکنش‌گرا
-    error.tsx          وضعیت خطای رابط
-    not-found.tsx      صفحه ۴۰۴
-  components/          Header، Footer، Brand، ProductCard، PipeArt و AdminShell
-  features/
-    catalog/           مدل رابط، کاتالوگ نمونه، جستجو و انتخاب مدل
-    cart/              سبد نمونه و قواعد تعداد و محاسبهٔ عدد صحیح
-    auth/              فرم ورود و اعتبارسنجی Zod + React Hook Form
-    admin/             سفارش‌های ساختگی و جدول مشترک
-  server/db.ts         Prisma Client تنبل و server-only
-  lib/format.ts        اعداد فارسی، تومان و تبدیل ارقام
-  generated/prisma/    خروجی تولیدشده، خارج از کنترل نسخه
+  app/                     صفحات، layoutها و CSS سراسری
+  components/              اجزای مشترک فروشگاه و مدیریت
+  features/catalog/        کاتالوگ نمونه، فیلترها و انتخاب مدل
+  features/cart/           سبد مرورگر و قواعد تعداد و مبلغ
+  features/auth/           فرم نمونهٔ مشتری و فرم ورود واقعی مدیر
+  features/admin/          داده‌ها و جداول نمایشی مدیریت
+  server/                  Prisma، ماژول‌های catalog/identity و نشست مدیریت
+  lib/                     قالب‌بندی مبلغ و ارقام فارسی
+  generated/prisma/        کلاینت تولیدشده؛ خارج از گیت
 prisma/
-  schema.prisma        مدل‌ها و enumها
-  migrations/          SQL اولیه و محدودیت‌های دیتابیس
-tests/
-  domain.test.ts       قواعد تعداد، مبلغ، ورودی و یکپارچگی نمونه‌ها
-  e2e/store.spec.ts    آزمون رفتاری مرورگر
-docs/
-  architecture.md      تصمیم‌ها، فرضیات و مسیر فاز دوم
-  verification.md      نتیجهٔ بررسی‌های این محیط
-compose.yaml           PostgreSQL اختیاری روی loopback
-.env.example           کلیدهای تنظیمات بدون رمز یا کلید واقعی
+  schema.prisma            ۲۲ مدل و ۸ enum
+  migrations/              سه migration فعال MySQL
+  postgresql-migrations/   بایگانی migrationهای قبلی
+scripts/mysql-local.mjs    راه‌انداز MySQL محلی Windows
+tests/                    آزمون‌های واحد، دیتابیس و مرورگر
+docs/                     راهنماها، معماری و گزارش بررسی‌ها
+compose.yaml              روش جایگزین MySQL با Docker
+.env.example              قالب تنظیمات بدون رمز واقعی
 ```
 
-صفحات عمدتاً Server Component هستند. کاتالوگ تعاملی، انتخاب مدل، سبد و فرم ورود Client Component هستند. کد دیتابیس در مرز `server-only` نگه داشته شده و تا زمان درخواست صریح داده ساخته نمی‌شود. در این فاز، کاتالوگ مستقیماً از fixtureها خوانده می‌شود؛ fallback مخفی از دیتابیس به داده نمونه وجود ندارد.
+فایل خالی اولیهٔ `1` حفظ شده است و نقشی در اجرای سایت ندارد.
 
-طرح‌های محصول SVG شماتیک و تولیدشده در کد هستند؛ عکس یا گواهی مشخصات فنی محصول واقعی محسوب نمی‌شوند. فروشگاه تخفیف یا جشنوارهٔ فعال ساختگی نمایش نمی‌دهد؛ مدل جشنواره برای فاز بعد آماده است.
+## مستندات تکمیلی
 
-## PostgreSQL و Prisma
+- [ورود مدیریت، حساب اولیه و تغییر رمز](docs/admin-auth.md)
+- [دیتابیس: نصب، اتصال، migration و پشتیبان‌گیری](docs/database.md)
+- [توسعه: دستورها، تست، گیت و عیب‌یابی](docs/development.md)
+- [معماری، مدل داده و مراحل بعدی](docs/architecture.md)
+- [طراحی سیستم و بک‌اند ماژولار هدف](docs/system-design.md)
+- [قرارداد API واقعی و ساختار اجرایی بک‌اند](docs/api.md)
+- [بررسی بک‌اند، شواهد و اولویت‌های اصلاح](docs/backend-review.md)
+- [قواعد کار روی پروژه در AGENTS.md](AGENTS.md)
+- [وضعیت بررسی‌ها و محدودیت‌های تأییدشده](docs/verification.md)
+- [گزارش تاریخی فاز اول، ۱۸ نوامبر ۲۰۲۶](docs/history/2026-11-18.md)
 
-### روش پیشنهادی: Docker Desktop
-
-Docker Desktop را با Linux containers نصب و اجرا کنید. فایل محیطی را کپی کرده و یک رمز محلی قوی انتخاب کنید:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-در `.env` مقدار `POSTGRES_PASSWORD` را تغییر دهید و همان رمز را به صورت URL-encoded در `DATABASE_URL` قرار دهید. مقادیر `POSTGRES_USER` و `POSTGRES_DB` باید با URL یکسان باشند. رشتهٔ `REPLACE_WITH_LOCAL_PASSWORD` صرفاً جای‌نگهدار است.
-
-```powershell
-docker compose up -d
-docker compose ps
-npm.cmd run db:validate
-npm.cmd run db:generate
-npm.cmd run db:migrate
-npm.cmd run db:studio
-```
-
-پورت PostgreSQL فقط روی `127.0.0.1:5432` منتشر می‌شود. داده‌ها در volume ذخیره می‌شوند. `docker compose down` سرویس را متوقف می‌کند و داده‌ها را نگه می‌دارد. پیش از حذف volume یا reset دیتابیس، پشتیبان و اجازهٔ مالک لازم است.
-
-### روش جایگزین: نصب مستقیم
-
-PostgreSQL نسخهٔ 17 را محلی نصب کنید، یک نقش محدود و دیتابیس خالی `naypolika` بسازید، URL را تنظیم کنید و دستورات Prisma بالا را اجرا کنید. این پروژه هیچ رمز پیش‌فرض یا کاربر مدیر خودکاری ایجاد نمی‌کند.
-
-### وضعیت فعلی دیتابیس
-
-مدل‌ها اعتبارسنجی و Prisma Client تولید شده‌اند. migration اولیه بدون اتصال به دیتابیس، با `prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script` تولید شده است. migration دوم، CHECK constraintها و indexهای جزئی را اضافه می‌کند. **اجرای migration، اتصال واقعی و تست تراکنش‌های PostgreSQL به فراهم‌شدن دیتابیس نیاز دارند و در این محیط انجام نشده‌اند.**
-
-مدل‌ها: User، Session، OtpChallenge، Address، Category، Product، ProductVariant، Inventory، InventoryReservation، Cart، CartItem، Order، OrderItem، Payment، Shipment، DiscountCampaign، Review، SupportTicket، TicketMessage، Banner و AuditLog.
-
-مبالغ دیتابیس از نوع `BigInt` و بر حسب تومان هستند؛ از اعشار پولی استفاده نمی‌شود. هنگام ساخت API در فاز دوم، BigInt باید با DTO صریح به رشته تبدیل شود؛ تبدیل بدون بررسی به JavaScript number مجاز نیست. قیمت‌های نمونهٔ رابط همگی در محدودهٔ safe integer هستند.
-
-فقط یک نقش ADMIN در دیتابیس مجاز است؛ index جزئی آن در migration دوم تعریف شده است. این index و محدودیت‌های CHECK در Prisma schema قابل نمایش کامل نیستند؛ migrationها باید حفظ و با `migrate deploy` اجرا شوند. `db push` جایگزین آن‌ها نیست.
-
-## بررسی‌ها و تست‌ها
-
-```powershell
-npm.cmd run db:generate
-npm.cmd run db:validate
-npm.cmd run lint
-npm.cmd run typecheck
-npm.cmd test
-npm.cmd run build
-npm.cmd run test:e2e
-```
-
-آزمون مرورگر از Chrome نصب‌شده (`channel: chrome`) و سرور production موقت روی پورت `3100` استفاده می‌کند. ابتدا build بگیرید و مطمئن شوید پورت 3100 آزاد است. اگر Chrome نصب نیست، آن را نصب کنید یا `channel` را از تنظیمات حذف کرده و Chromium مربوط به Playwright را نصب کنید:
-
-```powershell
-npm.cmd exec playwright install chromium
-```
-
-آزمون‌ها شامل حداقل خرید لوله و فروش تکی اتصال، جلوگیری از عبور از موجودی، مبالغ صحیح، ارقام فارسی، جستجو/فیلتر/مرتب‌سازی، سبد ماندگار، نمایش ناموجود، اعتبارسنجی ورود بدون درخواست POST، پنل صرفاً خواندنی، صفحه ۴۰۴ و کنترل overflow موبایل هستند. این تست‌ها جایگزین تست دیتابیس، تست امنیت احراز هویت یا آزمایش پرداخت نیستند.
-
-تصاویر `docs/preview-desktop.png` و `docs/preview-mobile.png` با اجرای تست مرورگر ساخته می‌شوند.
-
-## فرضیات و فاز دوم
-
-تصمیم‌ها و ترتیب اجرا در [سند معماری](docs/architecture.md) آمده‌اند. مدت رزرو موجودی، سیاست مهلت پرداخت، مشخصات رسمی تماس، اطلاعات بانکی و سرویس‌دهنده پیامک هنوز مشخص نیستند و باید قبل از اجرای آن قابلیت‌ها توسط مالک تعیین شوند. در فاز اول برای آن‌ها مقدار محرمانه یا اطلاعات تجاری فرضی ساخته نشده است.
-
-هیچ deployment یا اتصال به دامنهٔ `naypolika.ir` انجام نشده است. برای فاز دوم ابتدا دیتابیس و migrationها را بررسی کنید؛ سپس احراز هویت امن، APIهای مجوزدار، رزرو تراکنشی، سفارش دومرحله‌ای، رسید خصوصی و قابلیت‌های حساب/مدیریت را پیاده‌سازی کنید.
-
-مراجع فنی پیکربندی: [نصب Next.js](https://nextjs.org/docs/app/getting-started/installation)، [تنظیمات Prisma](https://www.prisma.io/docs/orm/v7/reference/prisma-config-reference) و [آداپتور دیتابیس Prisma](https://www.prisma.io/docs/orm/v7/core-concepts/supported-databases/database-drivers).
+push فقط کد و فایل‌های قابل‌ردیابی را منتقل می‌کند؛ رمزها، فایل‌های MySQL و داده‌های localStorage در مخزن ذخیره نمی‌شوند.

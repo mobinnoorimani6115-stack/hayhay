@@ -108,21 +108,18 @@ test("login validates without sending credentials or authenticating", async ({
   expect(mutations).toEqual([]);
 });
 
-test("admin is explicitly read-only and navigation works", async ({ page }) => {
-  await page.goto("/admin");
-  await expect(page.locator(".admin-notice")).toContainText(
-    "احراز هویت سمت سرور غیرفعال",
-  );
-  await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({
-    path: "docs/preview-admin-desktop.png",
-    fullPage: true,
-  });
-  await page.getByRole("link", { name: "محصولات و موجودی" }).click();
-  await expect(page.locator("tbody tr")).toHaveCount(12);
-  await page.getByRole("link", { name: "سفارش‌ها", exact: true }).click();
-  await expect(page.locator("tbody tr")).toHaveCount(4);
-  await expect(page.locator("main form")).toHaveCount(0);
+test("admin pages require login and expose no preview data before authentication", async ({
+  page,
+}) => {
+  for (const target of ["/admin", "/admin/products", "/admin/orders"]) {
+    await page.goto(target);
+    await expect(page).toHaveURL(/\/admin\/login$/);
+    await expect(
+      page.getByRole("heading", { name: "ورود مدیر", exact: true }),
+    ).toBeVisible();
+    await expect(page.locator(".admin-shell")).toHaveCount(0);
+    await expect(page.locator("tbody tr")).toHaveCount(0);
+  }
 });
 
 test("mobile menu and filters work without horizontal overflow", async ({

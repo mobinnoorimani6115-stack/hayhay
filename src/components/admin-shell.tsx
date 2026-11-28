@@ -19,7 +19,13 @@ const links = [
   { href: "/admin/products", text: "محصولات و موجودی", icon: Package },
   { href: "/admin/orders", text: "سفارش‌ها", icon: ShoppingBag },
 ];
-export function AdminShell({ children }: { children: React.ReactNode }) {
+export function AdminShell({
+  children,
+  fullName,
+}: {
+  children: React.ReactNode;
+  fullName: string;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   return (
@@ -64,16 +70,21 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               نی پولیکا <span className="muted">/ مدیریت</span>
             </span>
           </div>
-          <span className="admin-demo-badge">
-            <span /> نسخه نمایشی
-          </span>
+          <div className="admin-account">
+            <span>{fullName}</span>
+            <form action="/api/admin/logout" method="post">
+              <button type="submit" className="button button-white">
+                خروج
+              </button>
+            </form>
+          </div>
         </header>
         <main id="main" className="admin-content">
           <div className="notice admin-notice">
             <ShieldCheck size={20} />
             <span>
-              این پنل فقط دادهٔ نمونه را نمایش می‌دهد. ورود مدیر و تمام عملیات
-              مدیریتی تا پیاده‌سازی احراز هویت سمت سرور غیرفعال هستند.
+              ورود مدیر با نشست امن فعال است. اطلاعات این پنل هنوز نمونه‌اند و
+              عملیات ویرایش فعال نیست.
             </span>
           </div>
           {children}

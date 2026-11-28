@@ -6,6 +6,6 @@ export default defineConfig({
   migrations: { path: "prisma/migrations" },
   // Generation and the sample UI do not require an active database.
   datasource: {
-    url: process.env.DATABASE_URL ?? "postgresql://localhost:5432/naypolika",
+    url: process.env.DATABASE_URL ?? "mysql://localhost:3306/naypolika",
   },
 });

@@ -1,6 +1,8 @@
 import { OrderTable } from "@/features/admin/order-table";
+import { requireAdmin } from "@/server/admin-session";
 
-export default function AdminOrdersPage() {
+export default async function AdminOrdersPage() {
+  await requireAdmin();
   return (
     <>
       <div className="page-heading">
