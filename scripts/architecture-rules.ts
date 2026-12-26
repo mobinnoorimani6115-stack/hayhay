@@ -9,6 +9,14 @@ export interface ImportEdge {
 
 const moduleInfo = (file: string) =>
   file.match(/^src\/server\/modules\/([^/]+)\/(.+)$/);
+const featureInfo = (file: string) =>
+  file.match(/^src\/features\/([^/]+)\/(.+)$/);
+const featureEntries = new Set(["index.ts", "client.ts", "server.ts", "ui.ts"]);
+const isFeatureEntry = (file: string) =>
+  featureEntries.has(file) || /^(client|server)\/[^/]+\.ts$/.test(file);
+export const isServerRuntime = (file: string) =>
+  /^src\/(server|generated)\//.test(file) ||
+  /^src\/features\/[^/]+\/server(?:\/[^/]+)?\.ts$/.test(file);
 const builtins = new Set(
   builtinModules.map((name) => name.replace(/^node:/, "")),
 );
@@ -23,12 +31,44 @@ export function importViolations(edge: ImportEdge, client = false): string[] {
   const errors: string[] = [];
   const origin = moduleInfo(from);
   const target = moduleInfo(to);
+  const feature = featureInfo(from);
+  const dependency = featureInfo(to);
+  if (
+    dependency &&
+    (!feature || feature[1] !== dependency[1]) &&
+    !isFeatureEntry(dependency[2])
+  )
+    errors.push(
+      "Use the public feature entry point, not internal UI or models.",
+    );
+  if (feature && to.startsWith("src/app/"))
+    errors.push("Features cannot depend on Next.js route adapters.");
+  if (
+    /^src\/(components|lib)\//.test(from) &&
+    /^src\/(features|app|server|generated)\//.test(to)
+  )
+    errors.push(
+      "Shared UI and helpers cannot depend on feature implementations.",
+    );
+  if (
+    feature &&
+    (feature[2].startsWith("model/") || feature[2] === "index.ts") &&
+    (runtimeDependency(specifier) ||
+      /^src\/(app|server|generated)\//.test(to) ||
+      (dependency &&
+        /^(ui\/|screens\/|infrastructure\/|client\/|server\/|client\.ts$|server\.ts$|ui\.ts$)/.test(
+          dependency[2],
+        )))
+  )
+    errors.push(
+      "Feature models and data entry points must stay framework-free.",
+    );
   if (origin && /^src\/(features|app|components)\//.test(to))
     errors.push("Business modules cannot depend on UI features or transports.");
   if (
     client &&
     !typeOnly &&
-    (to.startsWith("src/server/") || to.startsWith("src/generated/"))
+    (isServerRuntime(to) || specifier === "server-only")
   )
     errors.push("Client code cannot import server runtime.");
   if (

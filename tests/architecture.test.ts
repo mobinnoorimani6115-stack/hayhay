@@ -74,7 +74,7 @@ test("architecture rejects inverted layers, framework-dependent domains and clie
   assert.deepEqual(
     importViolations(
       edge(
-        "src/components/client.tsx",
+        "src/features/auth/ui/client.tsx",
         "src/server/modules/catalog/contracts.ts",
         "./contracts",
         true,
@@ -103,5 +103,83 @@ test("pure-domain framework checks also follow indirect imports and Node builtin
       [from],
     ),
     [[from, "bridge", "node:fs"]],
+  );
+});
+
+test("features expose explicit entry points and shared code stays independent", () => {
+  const from = "src/features/cart/ui/cart-page.tsx";
+  for (const to of [
+    "src/features/catalog/model/types.ts",
+    "src/features/catalog/fixtures/products.ts",
+    "src/features/catalog/ui/product-card.tsx",
+  ])
+    assert.ok(importViolations(edge(from, to)).length);
+  for (const entry of ["index", "ui", "client", "server"])
+    assert.deepEqual(
+      importViolations(edge(from, `src/features/catalog/${entry}.ts`)),
+      [],
+    );
+  for (const entry of ["client/page", "server/product"])
+    assert.deepEqual(
+      importViolations(edge(from, `src/features/catalog/${entry}.ts`)),
+      [],
+    );
+  assert.ok(
+    importViolations(edge(from, "src/features/catalog/server/internal/view.ts"))
+      .length,
+  );
+  assert.deepEqual(
+    importViolations(edge(from, "src/features/cart/model/rules.ts")),
+    [],
+  );
+  assert.ok(importViolations(edge(from, "src/app/layout.tsx")).length);
+  assert.ok(
+    importViolations(
+      edge("src/components/brand.tsx", "src/features/catalog/index.ts"),
+    ).length,
+  );
+  assert.ok(
+    importViolations(edge("src/lib/format.ts", "src/server/db.ts")).length,
+  );
+});
+
+test("pure feature entry points cannot pull in UI and client entries cannot load server screens", () => {
+  assert.ok(
+    importViolations(
+      edge("src/features/catalog/model/selectors.ts", "", "next/navigation"),
+    ).length,
+  );
+  assert.ok(
+    importViolations(
+      edge("src/features/catalog/index.ts", "src/features/catalog/client.ts"),
+    ).length,
+  );
+  assert.ok(
+    importViolations(
+      edge("src/features/auth/client.ts", "src/features/auth/server.ts"),
+      true,
+    ).length,
+  );
+  assert.ok(
+    importViolations(
+      edge("src/features/auth/client.ts", "src/features/auth/server/admin.ts"),
+      true,
+    ).length,
+  );
+  assert.deepEqual(
+    importViolations(
+      edge("src/features/catalog/model/selectors.ts", "src/lib/format.ts"),
+    ),
+    [],
+  );
+  assert.deepEqual(
+    findRuntimeLeaks(
+      [
+        edge("src/features/catalog/index.ts", "bridge"),
+        edge("bridge", "", "react"),
+      ],
+      ["src/features/catalog/index.ts"],
+    ),
+    [["src/features/catalog/index.ts", "bridge", "react"]],
   );
 });

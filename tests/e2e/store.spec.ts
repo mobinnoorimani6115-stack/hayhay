@@ -7,12 +7,27 @@ test("home is RTL, fonts load locally, and desktop layout stays within viewport"
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-scroll-behavior",
+    "smooth",
+  );
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "اتصال مطمئن",
   );
   await page.evaluate(() => document.fonts.ready);
   expect(
-    await page.evaluate(() => document.fonts.check('400 14px "Vazirmatn"')),
+    await page.evaluate(() => {
+      const family = getComputedStyle(document.documentElement)
+        .getPropertyValue("--font-vazirmatn-arabic")
+        .trim();
+      return (
+        Boolean(family) &&
+        getComputedStyle(document.body).fontFamily.includes(
+          family.replaceAll('"', "").replaceAll("'", ""),
+        ) &&
+        document.fonts.check(`400 14px ${family}`, "لوله و اتصالات")
+      );
+    }),
   ).toBe(true);
   expect(
     await page.evaluate(
@@ -20,7 +35,11 @@ test("home is RTL, fonts load locally, and desktop layout stays within viewport"
     ),
   ).toBe(true);
   expect(errors).toEqual([]);
-  await page.screenshot({ path: "docs/preview-desktop.png", fullPage: true });
+  await page.screenshot({
+    path: "docs/preview-desktop.png",
+    fullPage: true,
+    style: ".deferred-section { content-visibility: visible !important; }",
+  });
 });
 
 test("category, diameter, stock filter and empty result work", async ({
@@ -59,18 +78,18 @@ test("cart enforces pipe minimum, stock, persists and supports fittings by one",
   const quantity = page.getByLabel("تعداد شاخه", { exact: true });
   await expect(quantity).toHaveValue("10");
   await quantity.fill("9");
-  await page.getByRole("button", { name: "افزودن به سبد نمونه" }).click();
+  await page.getByRole("button", { name: "افزودن به سبد خرید" }).click();
   await expect(page.getByRole("status")).toContainText(
     "حداقل خرید لوله ۱۰ شاخه",
   );
   await quantity.fill("241");
-  await page.getByRole("button", { name: "افزودن به سبد نمونه" }).click();
+  await page.getByRole("button", { name: "افزودن به سبد خرید" }).click();
   await expect(page.getByRole("status")).toContainText("بیشتر از موجودی");
   await quantity.fill("10");
-  await page.getByRole("button", { name: "افزودن به سبد نمونه" }).click();
+  await page.getByRole("button", { name: "افزودن به سبد خرید" }).click();
   await page.goto("/products/pvc-elbow-90");
   await expect(page.getByLabel("تعداد عدد", { exact: true })).toHaveValue("1");
-  await page.getByRole("button", { name: "افزودن به سبد نمونه" }).click();
+  await page.getByRole("button", { name: "افزودن به سبد خرید" }).click();
   await page.goto("/cart");
   await expect(page.locator(".cart-line")).toHaveCount(2);
   await expect(page.locator(".cart-summary")).toContainText("۴٬۹۲۸٬۰۰۰ تومان");
@@ -89,7 +108,7 @@ test("unavailable product stays visible and cannot be purchased", async ({
   ).toBeDisabled();
 });
 
-test("login validates without sending credentials or authenticating", async ({
+test("customer login rejects an invalid mobile before sending credentials", async ({
   page,
 }) => {
   const mutations: string[] = [];
@@ -97,15 +116,22 @@ test("login validates without sending credentials or authenticating", async ({
     if (request.method() === "POST") mutations.push(request.url());
   });
   await page.goto("/login");
-  await page.getByRole("button", { name: "بررسی فرم ورود" }).click();
-  await expect(page.locator("#mobile-error")).toBeVisible();
-  await page.getByLabel("شماره موبایل", { exact: true }).fill("۰۹۰۰۰۰۰۰۰۰۰");
-  await page.getByLabel("رمز عبور", { exact: true }).fill("test-only-example");
-  await page.getByRole("button", { name: "بررسی فرم ورود" }).click();
-  await expect(page.getByRole("status")).toContainText(
-    "اطلاعات شما ارسال یا ذخیره نشد",
-  );
+  await page.locator("#mobile").fill("11111");
+  await page.locator("#password").fill("invalid-test-input");
+  await page.locator("form.login-form button[type=submit]").click();
+  await expect(
+    page.locator("form.login-form").getByRole("alert"),
+  ).toBeVisible();
   expect(mutations).toEqual([]);
+});
+
+test("customer account requires authentication", async ({ page }) => {
+  await page.goto("/account");
+  await expect(page).toHaveURL(
+    (url) =>
+      url.pathname === "/login" && url.searchParams.get("next") === "/account",
+  );
+  await expect(page.locator(".account-details")).toHaveCount(0);
 });
 
 test("admin pages require login and expose no preview data before authentication", async ({
@@ -147,6 +173,7 @@ test("mobile menu and filters work without horizontal overflow", async ({
       await page.screenshot({
         path: "docs/preview-admin-mobile.png",
         fullPage: true,
+        style: ".deferred-section { content-visibility: visible !important; }",
       });
     }
   }
@@ -161,7 +188,11 @@ test("mobile menu and filters work without horizontal overflow", async ({
   await expect(page.locator(".product-card")).toHaveCount(2);
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: "docs/preview-mobile.png", fullPage: true });
+  await page.screenshot({
+    path: "docs/preview-mobile.png",
+    fullPage: true,
+    style: ".deferred-section { content-visibility: visible !important; }",
+  });
 });
 
 test("unknown routes and products return 404", async ({ request }) => {

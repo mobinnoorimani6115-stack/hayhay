@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateQuantity, lineTotal } from "../src/features/cart/rules";
+import { validateQuantity, lineTotal } from "../src/features/cart";
 import { normalizeDigits } from "../src/lib/format";
-import { loginSchema } from "../src/features/auth/validation";
-import { products } from "../src/features/catalog/data";
+import { loginSchema } from "../src/features/auth";
+import { products } from "../src/features/catalog";
 
 test("pipe minimum is per variant, fittings allow a single item", () => {
   assert.ok(validateQuantity("pipe", 9, 100));

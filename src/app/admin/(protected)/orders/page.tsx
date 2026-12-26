@@ -1,22 +1,13 @@
-import { OrderTable } from "@/features/admin/order-table";
+import { cookies } from "next/headers";
+import { ADMIN_COOKIE } from "@/server/modules/identity";
 import { requireAdmin } from "@/server/admin-session";
-
-export default async function AdminOrdersPage() {
+import { listOrders } from "@/server/workflows/checkout";
+import { OrdersList } from "@/features/checkout/server";
+export default async function Page() {
   await requireAdmin();
-  return (
-    <>
-      <div className="page-heading">
-        <span className="section-kicker">جریان سفارش دومرحله‌ای</span>
-        <h1>سفارش‌ها</h1>
-        <p>ثبت هزینه حمل، مشاهده رسید و تغییر وضعیت در این فاز فعال نیست.</p>
-      </div>
-      <section className="admin-panel">
-        <OrderTable />
-      </section>
-      <div className="notice">
-        اطلاعات جدول ساختگی‌اند. در فاز دوم، دسترسی به سفارش‌ها، فایل رسید خصوصی
-        و تمام تغییرات فقط با مجوز مدیر در سمت سرور انجام می‌شود.
-      </div>
-    </>
+  const orders = await listOrders(
+    (await cookies()).get(ADMIN_COOKIE)?.value,
+    true,
   );
+  return <OrdersList orders={orders} admin />;
 }

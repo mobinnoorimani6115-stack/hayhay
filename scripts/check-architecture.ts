@@ -5,6 +5,7 @@ import {
   findCycles,
   findRuntimeLeaks,
   importViolations,
+  isServerRuntime,
   type ImportEdge,
 } from "./architecture-rules";
 
@@ -126,7 +127,10 @@ const pureRoots = [
     edges
       .map((edge) => edge.from)
       .filter(
-        (file) => file.includes("/domain/") || file.endsWith("/contracts.ts"),
+        (file) =>
+          file.includes("/domain/") ||
+          file.endsWith("/contracts.ts") ||
+          /^src\/features\/[^/]+\/(model\/|index\.ts$)/.test(file),
       ),
   ),
 ];
@@ -144,7 +148,7 @@ for (const client of clients) {
     const next = queue.pop()!;
     if (visited.has(next)) continue;
     visited.add(next);
-    if (/^src\/(server|generated)\//.test(next))
+    if (isServerRuntime(next))
       violations.push(
         `${client}: transitive server runtime dependency ${next}`,
       );

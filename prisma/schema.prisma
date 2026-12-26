@@ -81,6 +81,7 @@ model User {
   auditLogs        AuditLog[]
   sessions         Session[]
   reviewedPayments Payment[]       @relation("PaymentReviewer")
+  notifications    Notification[]
 }
 
 model Session {
@@ -151,6 +152,7 @@ model Product {
   type        ProductType
   categoryId  String             @db.Char(36)
   isActive    Boolean            @default(true)
+  isTest      Boolean            @default(false)
   images      Json               @default("[]")
   createdAt   DateTime           @default(now()) @db.DateTime(3)
   updatedAt   DateTime           @updatedAt @db.DateTime(3)
@@ -238,6 +240,9 @@ model Order {
   totalToman          BigInt?
   quoteExpiresAt      DateTime?              @db.DateTime(3)
   customerConfirmedAt DateTime?              @db.DateTime(3)
+  quoteVersion        Int                    @default(0)
+  reservationExpiresAt DateTime?             @db.DateTime(3)
+  isTest              Boolean                @default(false)
   cancellationReason  String?                @db.Text
   createdAt           DateTime               @default(now()) @db.DateTime(3)
   updatedAt           DateTime               @updatedAt @db.DateTime(3)
@@ -247,9 +252,23 @@ model Order {
   shipment            Shipment?
   reservations        InventoryReservation[]
   tickets             SupportTicket[]
+  notifications       Notification[]
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
+  @@index([status, reservationExpiresAt])
+}
+
+model IdempotencyRecord {
+  actorId     String   @db.Char(36)
+  operation   String   @db.VarChar(40)
+  key         String   @db.VarChar(64)
+  payloadHash String   @db.Char(64)
+  orderId     String?  @db.Char(36)
+  createdAt   DateTime @default(now()) @db.DateTime(3)
+
+  @@id([actorId, operation, key])
+  @@index([orderId])
 }
 
 model OrderItem {
@@ -284,6 +303,20 @@ model Payment {
 
   @@index([orderId])
   @@index([status, createdAt])
+}
+
+model Notification {
+  id        String   @id @default(uuid()) @db.Char(36)
+  userId    String   @db.Char(36)
+  orderId   String   @db.Char(36)
+  type      String   @default("ORDER_CONFIRMED") @db.VarChar(40)
+  message   String   @db.Text
+  createdAt DateTime @default(now()) @db.DateTime(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, type])
+  @@index([userId, createdAt])
 }
 
 model Shipment {
@@ -364,13 +397,13 @@ model Banner {
 
 model AuditLog {
   id        String   @id @default(uuid()) @db.Char(36)
-  actorId   String   @db.Char(36)
+  actorId   String?  @db.Char(36)
   action    String
   entity    String
   entityId  String
   metadata  Json?
   createdAt DateTime @default(now()) @db.DateTime(3)
-  actor     User     @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: Restrict)
 
   @@index([actorId, createdAt])
   @@index([entity, entityId])

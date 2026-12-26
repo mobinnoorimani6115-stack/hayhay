@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { CartPageContent } from "@/features/cart/cart-page";
+import { CartPageContent } from "@/features/cart/client/page";
 
-export const metadata: Metadata = { title: "سبد خرید نمونه" };
+export const metadata: Metadata = { title: "سبد خرید" };
 export default function CartPage() {
   return (
     <div className="container page-space">

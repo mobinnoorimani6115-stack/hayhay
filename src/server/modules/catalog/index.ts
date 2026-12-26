@@ -1,4 +1,5 @@
 import "server-only";
+export { checkoutLines } from "./infrastructure/checkout";
 import { getDb } from "../../db";
 import { createCatalog } from "./application/catalog";
 import { createPrismaCatalogRepository } from "./infrastructure/prisma-catalog";

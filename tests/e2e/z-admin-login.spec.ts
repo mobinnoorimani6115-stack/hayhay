@@ -63,7 +63,7 @@ test("admin login, protected navigation, CSRF rejection, logout and session revo
   await page.getByRole("button", { name: "ورود به پنل مدیریت" }).click();
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.locator(".admin-notice")).toContainText(
-    "نشست امن فعال است",
+    "مدیریت سفارش فعال است",
   );
   const cookie = (await context.cookies()).find(
     (item) => item.name === "naypolika_admin_session",
@@ -78,7 +78,9 @@ test("admin login, protected navigation, CSRF rejection, logout and session revo
   await page.getByRole("link", { name: "محصولات و موجودی" }).click();
   await expect(page.locator("tbody tr")).toHaveCount(12);
   await page.getByRole("link", { name: "سفارش‌ها", exact: true }).click();
-  await expect(page.locator("tbody tr")).toHaveCount(4);
+  await expect(
+    page.getByRole("heading", { name: "مدیریت سفارش‌ها", exact: true }),
+  ).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/admin");
   expect(

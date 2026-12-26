@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { ApplicationError } from "./errors";
+import { isDatabaseUnavailable } from "./database-errors";
 
 const statuses = {
   VALIDATION_ERROR: 400,
@@ -21,6 +22,21 @@ export async function apiResponse(
   try {
     return Response.json({ data: await work() }, { headers });
   } catch (error) {
+    if (!(error instanceof ApplicationError) && isDatabaseUnavailable(error)) {
+      const code = "SERVICE_UNAVAILABLE";
+      console.error(JSON.stringify({ requestId, code }));
+      return Response.json(
+        {
+          error: {
+            code,
+            message:
+              "اتصال به پایگاه داده موقتاً برقرار نیست. کمی بعد دوباره تلاش کنید.",
+            requestId,
+          },
+        },
+        { status: 503, headers },
+      );
+    }
     const status =
       error instanceof ApplicationError ? statuses[error.code] : 500;
     const code =

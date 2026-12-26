@@ -1,11 +1,23 @@
 import type { Metadata } from "next";
-import "@fontsource/vazirmatn/400.css";
-import "@fontsource/vazirmatn/500.css";
-import "@fontsource/vazirmatn/600.css";
-import "@fontsource/vazirmatn/700.css";
-import "@fontsource/vazirmatn/800.css";
+import localFont from "next/font/local";
 import "./globals.css";
-import { CartProvider } from "@/features/cart/cart-provider";
+
+const arabic = localFont({
+  src: "../../node_modules/@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2",
+  weight: "100 900",
+  display: "swap",
+  variable: "--font-vazirmatn-arabic",
+  preload: false,
+  adjustFontFallback: false,
+});
+const latin = localFont({
+  src: "../../node_modules/@fontsource-variable/vazirmatn/files/vazirmatn-latin-wght-normal.woff2",
+  weight: "100 900",
+  display: "swap",
+  variable: "--font-vazirmatn-latin",
+  preload: false,
+  adjustFontFallback: false,
+});
 
 export const metadata: Metadata = {
   title: {
@@ -13,21 +25,24 @@ export const metadata: Metadata = {
     template: "%s | نی پولیکا",
   },
   description:
-    "پیش‌نمایش فروشگاه تخصصی لوله و اتصالات پولیکا؛ انتخاب محصول برای پروژه‌های ساختمانی.",
+    "فروشگاه تخصصی لوله و اتصالات پولیکا؛ انتخاب محصول برای پروژه‌های ساختمانی.",
   robots: { index: false, follow: false },
 };
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fa" dir="rtl">
+    <html
+      lang="fa"
+      dir="rtl"
+      data-scroll-behavior="smooth"
+      className={`${arabic.variable} ${latin.variable}`}
+    >
       <body>
-        <CartProvider>
-          <a className="skip-link" href="#main">
-            رفتن به محتوای اصلی
-          </a>
-          {children}
-        </CartProvider>
+        <a className="skip-link" href="#main">
+          رفتن به محتوای اصلی
+        </a>
+        {children}
       </body>
     </html>
   );

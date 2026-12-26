@@ -15,17 +15,21 @@ These instructions apply to the whole repository. Read a more specific `AGENTS.m
 ## Current state and sources of truth
 
 - This is Nay Polika, a Persian RTL storefront built with Next.js App Router, TypeScript, React, Tailwind and Prisma/MySQL.
-- The catalog and admin screens use fixtures; the browser cart uses localStorage. Customer `/login` only validates. Admin authentication at `/admin/login` is implemented with MySQL sessions; order/payment services and real admin data writes do not exist yet.
+- Catalog and dashboard/product screens use fixtures; the browser cart uses localStorage. Customer login/registration and admin login use MySQL sessions. Checkout, reservations, private admin orders, shipping quotes, card transfer, private receipts and admin receipt approval to PAID are implemented. Approval atomically consumes stock and creates a private customer notification; fulfillment is future work. See [receipts](docs/receipts.md) and [checkout](docs/checkout.md).
 - The catalog backend is implemented at `src/server/modules/catalog/` with public read-only `/api/products` and `/api/products/[slug]` endpoints backed by MySQL. UI fixtures remain an explicit, separate path; see [API contracts](docs/api.md).
-- MySQL is configured and all three migrations are applied locally. The current local installation is 8.0.31; Docker declares 8.4. Database availability does not mean the UI reads from it.
+- MySQL is configured and all five migrations are applied locally. The fifth adds private notifications and a functional unique index allowing only one approved payment per order. The current local installation is 8.0.31; Docker declares 8.4. Database availability does not mean the UI reads from it.
 - User preference: keep local MySQL running. Do not stop it as cleanup after tests or reviews; stop only when the user explicitly requests it. The current Windows user has the `NayPolika MySQL` scheduled task for automatic startup at sign-in.
 - Admin authentication and trusted local provisioning are documented in [admin-auth](docs/admin-auth.md). Never copy the owner's phone/password or the private credential file into source, tests or docs.
+- Customer registration opens the private `/account` page. Identity owns the authorized profile query; it exposes only full name, mobile and ISO registration date. Preserve the checkout continuation link and customer/admin role separation. See [checkout](docs/checkout.md).
+- Owner preference: visible demo/test/sample banners and copy were removed from storefront, checkout and admin UI. Preserve this wording preference; internal fixtures, cart storage keys and `isTest` provenance remain unchanged. Removing copy does not make fixture screens database-backed.
 - Read [README](README.md) for execution, [architecture](docs/architecture.md) for current behavior, [system design](docs/system-design.md) for the target backend, and [review](docs/backend-review.md) for known gaps.
 - Check `package.json`, source and migrations before trusting version numbers or implementation claims in documentation. Mark proposed APIs, modules and infrastructure as proposed until they exist.
 
 ## Implementation boundaries
 
-- Evolve the backend as a modular monolith in this repository. Keep business modules under `src/server/modules/<module>/`; catalog and admin identity are implemented modules. Create other modules only alongside a concrete use case.
+- Evolve the backend as a modular monolith in this repository. Keep business modules under `src/server/modules/<module>/`; catalog, identity, orders, inventory, transfer instructions and order audit are implemented; checkout coordinates them in `src/server/workflows/`. Create other modules only alongside a concrete use case.
+- Frontend features use public `index.ts` (pure data/types), `client.ts` (interactive UI), `server.ts` (server-only screens) and `ui.ts` (universal presentation) where needed; narrow one-level `client/<entry>.ts` and `server/<entry>.ts` public entries keep route bundles separate. Cross-feature imports must use these entries; see [project structure](docs/project-structure.md) and [frontend rules](src/features/AGENTS.md).
+- `src/components/` and `src/lib/` are independent shared primitives and cannot depend on features, app routes or backend runtime. The cart provider belongs to the storefront shell.
 - `src/features/` currently owns UI behavior and fixtures. Do not place database clients, session secrets or provider credentials there.
 - Keep Next.js pages, Route Handlers and Server Actions thin: parse transport input, invoke a use case and map its result to a safe DTO or response.
 - Server Components call authorized query/use-case functions directly; do not add HTTP calls to the application's own API just to read the same data.
@@ -34,6 +38,7 @@ These instructions apply to the whole repository. Read a more specific `AGENTS.m
 - Domain rules are pure TypeScript. Keep Next.js, Prisma, cookies and external I/O out of domain code. Persistence and providers belong in infrastructure adapters.
 - Create only layers needed for the requested use case. Do not generate empty modules, generic CRUD frameworks or microservices as placeholders.
 - A use case owns the transaction. Repositories participating in it must use the supplied transaction context. Reuse `getDb()`; do not create a PrismaClient per request or repository.
+- Performance work must measure production builds, preserve authorization, avoid cross-user/session caches, and keep comparisons reproducible; see [performance](docs/performance.md).
 - Keep the current demo usable while implementing a real path. Do not silently substitute fixtures when a real database operation fails.
 
 ## Data and correctness
@@ -45,7 +50,7 @@ These instructions apply to the whole repository. Read a more specific `AGENTS.m
 - Convert money/Decimal/date values explicitly in DTOs. Never serialize private Prisma rows wholesale or silently convert BigInt beyond JavaScript's safe integer range.
 - Enforce minimum pipe quantity 10 and minimum fitting/accessory quantity 1 on the server before real order creation. Recalculate prices and stock from server records.
 - Stock reservation/consumption/release and order/payment transitions require one atomic transaction, consistent lock ordering, state preconditions and bounded conflict retries. Keep SMS/file/network operations outside the transaction.
-- Persist idempotency for repeatable order/payment commands before enabling them. Add worker/outbox storage through explicit migrations when those features are implemented; neither exists currently.
+- Persist idempotency for repeatable order/payment commands before enabling them. Add worker/outbox storage through explicit migrations when those features are implemented; idempotency now exists for order commands; outbox does not.
 - Never log or commit `.env`, tokens, passwords, OTPs, receipt contents or connection URLs containing credentials.
 
 ## Access control and external effects
@@ -61,8 +66,8 @@ These instructions apply to the whole repository. Read a more specific `AGENTS.m
 ## Verification and reporting
 
 - Use `npm.cmd` in Windows PowerShell. Choose checks for the change: unit tests for rules, `test:db` for database behavior, e2e for UI flows; use `typecheck`/build for relevant application changes.
-- Run `npm.cmd run check:architecture` for source changes. It enforces public module entry points, layer direction, client/server separation and runtime acyclicity; it also follows indirect imports from domain/contracts. Add regression cases when extending those rules.
-- Database integration tests require MySQL and `.env`. They roll back fixture rows; auto-increment counters can still advance. The migration test discovers committed migration directories and compares their names to applied history.
+- Run `npm.cmd run check:architecture` for source changes. It enforces public backend/frontend entry points, layer direction, independent shared code, client/server separation and runtime acyclicity; it also follows indirect imports from domain/contracts. Add regression cases when extending those rules.
+- Database integration tests require MySQL and `.env`. Most fixtures roll back; checkout tests commit temporary rows then clean only those fixtures. Auto-increment counters can still advance. The migration test discovers committed migration directories and compares their names to applied history.
 - For documentation-only edits, check formatting, links, script names and factual claims; do not rerun unrelated builds or claim unexecuted checks passed.
 - Record actual verification and unresolved limitations in the handoff. A schema, a design document or a mocked test is not evidence of an implemented production feature.
 - Update the relevant README/design/operations document when behavior, environment variables, module boundaries or migrations change.

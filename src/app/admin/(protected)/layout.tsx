@@ -1,4 +1,4 @@
-import { AdminShell } from "@/components/admin-shell";
+import { AdminShell } from "@/features/admin/client";
 import { requireAdmin } from "@/server/admin-session";
 
 export default async function ProtectedAdminLayout({

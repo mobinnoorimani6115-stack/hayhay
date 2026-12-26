@@ -6,7 +6,7 @@ Scope: `src/server/` and its descendants. These rules supplement the root [AGENT
 
 `db.ts` provides the lazy Prisma singleton. `mysql-config.ts` is a pure, unit-tested connection URL helper. Keep their existing roles and safe error messages; do not expose connection strings through errors.
 
-Catalog and admin identity implement the following application/infrastructure layout; catalog also has pure domain mapping. Identity uses repository/crypto ports and database sessions. Shared errors, bounded JSON reading, Origin checks and HTTP response mapping exist. Workflows and other business modules remain future work:
+Catalog and admin identity implement the following application/infrastructure layout; catalog also has pure domain mapping. Identity uses repository/crypto ports and database sessions. Shared errors, bounded JSON reading, Origin checks and HTTP response mapping exist. Checkout coordinates orders, catalog, inventory, identity, transfer instructions and audit in `workflows/checkout.ts`. Idempotency and shared opaque transaction capabilities exist. Receipt upload/download uses payments and `workflows/receipts.ts`; file I/O stays outside transactions. `workflows/receipt-approval.ts` authorizes ADMIN and atomically approves a pending receipt, consumes active stock reservations, marks the order PAID, writes audit and creates one private notification. Human review can finish after the original payment deadline because PAYMENT_UNDER_REVIEW holds its reservations; never release these with the expiry worker. Fulfillment remains future work:
 
 ```text
 modules/<module>/

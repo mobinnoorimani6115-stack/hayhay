@@ -15,5 +15,11 @@ export function mysqlConnectionUrl(connectionString: string): string {
   if (!url.searchParams.has("connectionLimit")) {
     url.searchParams.set("connectionLimit", "5");
   }
+  if (!url.searchParams.has("acquireTimeout")) {
+    url.searchParams.set("acquireTimeout", "5000");
+  }
+  if (!url.searchParams.has("initializationTimeout")) {
+    url.searchParams.set("initializationTimeout", "1000");
+  }
   return url.toString();
 }

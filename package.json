@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/mysql-local.mjs ensure",
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
@@ -14,6 +15,10 @@
     "test": "tsx --test tests/*.test.ts",
     "test:db": "node --conditions=react-server --import tsx --test --test-concurrency=1 tests/integration/*.test.ts",
     "test:e2e": "playwright test",
+    "measure:performance": "node scripts/measure-performance.mjs",
+    "catalog:import-demo": "node --conditions=react-server --import tsx scripts/seed-demo-catalog.ts",
+    "orders:expire": "node --conditions=react-server --import tsx scripts/expire-orders.ts",
+    "receipts:cleanup": "node --conditions=react-server --import tsx scripts/reconcile-receipts.ts",
     "db:generate": "prisma generate",
     "db:setup": "node scripts/mysql-local.mjs setup",
     "db:start": "node scripts/mysql-local.mjs start",
@@ -30,7 +35,7 @@
     "node": ">=22.12.0"
   },
   "dependencies": {
-    "@fontsource/vazirmatn": "^5.2.0",
+    "@fontsource-variable/vazirmatn": "5.3.0",
     "@hookform/resolvers": "^5.2.0",
     "@prisma/adapter-mariadb": "7.10.1",
     "@prisma/client": "7.10.1",
@@ -41,6 +46,7 @@
     "react-dom": "^19.2.0",
     "react-hook-form": "^7.71.0",
     "server-only": "^0.0.1",
+    "sharp": "0.35.5",
     "zod": "^4.3.0"
   },
   "devDependencies": {

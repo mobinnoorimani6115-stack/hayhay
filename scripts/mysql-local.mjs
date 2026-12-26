@@ -126,6 +126,32 @@ async function start(initFile) {
   );
 }
 
+/** Start only the existing managed local instance; never provision or start a remote DB. */
+async function ensureLocal() {
+  if (
+    process.platform !== "win32" ||
+    !process.env.LOCALAPPDATA ||
+    !existsSync(installationFile) ||
+    !existsSync(configFile) ||
+    !existsSync(envFile)
+  )
+    return;
+  const env = parse(await readFile(envFile));
+  let url;
+  try {
+    url = new URL(process.env.DATABASE_URL ?? env.DATABASE_URL);
+  } catch {
+    return;
+  }
+  if (
+    url.protocol === "mysql:" &&
+    url.hostname === "127.0.0.1" &&
+    url.port === "3306" &&
+    url.pathname === "/naypolika"
+  )
+    await start();
+}
+
 async function setup() {
   await mkdir(root, { recursive: true });
   // Runtime files and bootstrap SQL are readable only by this Windows user and SYSTEM.
@@ -220,9 +246,15 @@ async function setup() {
 }
 
 try {
-  if (process.platform !== "win32" || !process.env.LOCALAPPDATA)
+  if (
+    process.argv[2] !== "ensure" &&
+    (process.platform !== "win32" || !process.env.LOCALAPPDATA)
+  )
     throw new Error("This helper is for local MySQL on Windows.");
   switch (process.argv[2]) {
+    case "ensure":
+      await ensureLocal();
+      break;
     case "setup":
       await setup();
       break;
@@ -242,7 +274,7 @@ try {
       console.log("MySQL stopped; database files are preserved.");
       break;
     default:
-      throw new Error("Use setup, start, status, or stop.");
+      throw new Error("Use setup, start, status, ensure, or stop.");
   }
 } catch (error) {
   console.error(error.message);
